@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desert Road Trip</title>
+<meta name="description" content="A desert road-trip math and logic game for young kids: counting, adding, comparing, patterns, shapes, sorting, making ten and coding a tortoise's path. Questions are read aloud.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Desert Trip">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#8fd3f4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--sand:#f6dfb0;--sand2:#e3c07f;--sky:#8fd3f4;--clay:#d4683a;--pink:#e5386d;--ink:#3a2213;--night:#232650;--green:#3f9a4f;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--sand);color:var(--ink);font:17px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.spr{display:block;width:100%;height:auto;overflow:visible}
+[hidden]{display:none!important}
+
+/* ---------- home ---------- */
+#home{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+.sky{position:relative;background:var(--sky);min-height:clamp(220px,26vw,300px);padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 96px calc(20px + env(safe-area-inset-left));overflow:hidden}
+.sky .mtn{position:absolute;left:0;right:0;bottom:0;width:100%;height:58%}
+.sun{position:absolute;top:calc(14px + env(safe-area-inset-top));right:6%;width:clamp(48px,8vw,84px);aspect-ratio:1;border-radius:50%;background:#ffd75e}
+.deco{position:absolute;bottom:-3px}
+.sky h1{position:relative;z-index:1;margin:0;font-size:clamp(32px,8vw,52px);line-height:1.05;font-weight:900;max-width:14em}
+.sky p{position:relative;z-index:1;margin:8px 0 0;font-size:18px;font-weight:700}
+.ground{background:var(--sand);padding:4px 0 0}
+.road{position:relative;height:118px;margin:0 auto;max-width:1240px}
+.lane{position:absolute;left:0;right:0;top:40px;height:34px;background:#5d5762;border-block:4px solid #fff3dc}
+.lane::after{content:"";position:absolute;left:0;right:0;top:11px;border-top:4px dashed #ffd75e}
+.stop{position:absolute;top:46px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:4px solid var(--clay)}
+.stop.on{background:var(--pink);border-color:#fff}
+.stop span{position:absolute;top:30px;left:50%;width:66px;margin-left:-33px;text-align:center;font-size:13px;font-weight:800;line-height:1.1}
+.stop:first-child span{left:-6px;margin:0;text-align:left}
+.stop.last span{left:auto;right:-6px;width:58px;margin:0;text-align:right}
+.car{position:absolute;top:-4px;width:70px;margin-left:-35px;transition:left 1.4s ease}
+.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 16px 14px;max-width:1240px;margin:0 auto}
+.count{display:flex;align-items:center;gap:8px;font-size:30px;font-weight:900}
+.count svg{width:44px}
+.pill{border:0;background:#fff;border-radius:99px;padding:10px 20px;min-height:52px;font-weight:900;font-size:18px;box-shadow:0 5px 0 var(--sand2);display:flex;align-items:center;gap:8px}
+.pill svg{width:30px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:0 16px 18px;max-width:1240px;margin:0 auto}
+.tile{border:0;border-radius:26px;padding:14px 10px 12px;background:var(--c);box-shadow:0 6px 0 #0000002a;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:900;font-size:19px;line-height:1.1;min-height:168px}
+.tile svg.spr{width:78px}
+.tile small{font-weight:700;font-size:13px;opacity:.85}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 #0000002a}
+.tile.dark{color:#fff}
+.lv{display:flex;gap:5px}
+.lv i{width:11px;height:11px;border-radius:50%;background:#00000026}
+.lv i.on{background:var(--ink)}
+.tile.dark .lv i{background:#ffffff40}.tile.dark .lv i.on{background:#fff}
+.foot{text-align:center;padding:4px 16px 26px}
+.link{background:none;border:0;text-decoration:underline;font-weight:800;min-height:44px;padding:0 12px;font-size:16px}
+
+/* ---------- play ---------- */
+#play{display:flex;flex-direction:column;height:100dvh;background:var(--sand);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#play.night{background:var(--night);color:#fff}
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px 2px}
+.ibtn{width:54px;height:54px;flex:none;border-radius:18px;border:0;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 var(--sand2);color:var(--ink)}
+.ibtn svg{width:30px;height:30px}
+.dots{flex:1;display:flex;justify-content:center;gap:8px}
+.dots i{width:20px;height:20px;border-radius:50%;background:#0000001f}
+#play.night .dots i{background:#ffffff30}
+#play.night .dots i.cur{background:#fff}
+#play.night .dots i.star{background:#ffd23f}
+#play.night .dots i.done{background:#8a86b0}
+.dots i.cur{background:#fff;box-shadow:0 0 0 3px var(--pink)}
+.dots i.star{background:#ffd23f;box-shadow:0 0 0 3px #e8a92a}
+.dots i.done{background:#c9b38a}
+#prompt{margin:0;text-align:center;font-size:clamp(24px,5.6vw,38px);font-weight:900;line-height:1.15;padding:6px 14px 0}
+.scene{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 12px;overflow:hidden}
+.choices{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 12px calc(16px + env(safe-area-inset-bottom))}
+.choices:empty{display:none}
+.choice{border:0;background:#fff;color:var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--sand2);min-width:96px;min-height:96px;padding:10px;display:grid;place-items:center;transition:transform .1s}
+.choice:active{transform:translateY(3px)}
+.choice .num{font-size:54px;font-weight:900;line-height:1}
+.choice.pic{width:clamp(90px,26vw,150px);aspect-ratio:1;padding:14px}
+.choice.right{background:#c4ecac;box-shadow:0 6px 0 #6fb352;animation:pop .45s}
+.choice.wrong{opacity:.3;animation:shake .4s}
+.choice.hint{animation:pulse 1s infinite;box-shadow:0 0 0 7px var(--pink),0 6px 0 var(--sand2)}
+.inrow{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;width:100%}
+.inrow .choice{width:clamp(88px,28vw,200px);aspect-ratio:1;padding:16px}
+.ingrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,500px,max(200px,calc(100dvh - 230px)))}
+.ingrid .choice{aspect-ratio:1;width:100%;padding:12%}
+.inpanels{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,760px);height:min(100%,440px)}
+.inpanels .choice{height:100%;align-content:center;padding:12px}
+.inpanels .num{font-size:clamp(64px,18vw,120px)}
+.pgrp{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px}
+.pgrp .it{width:clamp(30px,8.5vw,56px)}
+.pgrp.sm .it{width:clamp(24px,7vw,44px)}
+.it{position:relative;display:block}
+.badge{position:absolute;top:-6px;right:-6px;min-width:28px;height:28px;padding:0 6px;border-radius:99px;background:var(--pink);color:#fff;font-size:17px;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 0 #0003;animation:pop .3s}
+.field{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:#ffffff8c;border-radius:20px;padding:10px;width:min(100%,520px,max(200px,calc((100dvh - 340px)*1.25)))}
+.cell{aspect-ratio:1;display:grid;place-items:center}
+.cell .it{width:100%;cursor:pointer}
+.eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;width:100%}
+.grp{display:grid;gap:4px;background:#ffffff8c;border-radius:20px;padding:10px;justify-items:center}
+.grp .it{width:clamp(30px,9vw,72px)}
+.numlbl{grid-column:1/-1;font-size:28px;font-weight:900}
+.op{font-size:52px;font-weight:900}
+.gone>svg{opacity:.3}
+.gone::after{content:"";position:absolute;inset:8%;background:linear-gradient(45deg,transparent 44%,var(--pink) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--pink) 44% 56%,transparent 56%)}
+.frame{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#141638;padding:12px;border-radius:22px;width:min(100%,520px)}
+.frame>span{aspect-ratio:1;background:#30366f;border-radius:14px;display:grid;place-items:center;padding:12%;position:relative}
+.frame>span .it{width:100%}
+.ghost svg{opacity:.5}
+.big{font-size:clamp(56px,15vw,110px);font-weight:900;display:flex;align-items:center;gap:.25em}
+.qm{display:inline-grid;place-items:center;border:5px dashed var(--clay);border-radius:18px;color:var(--clay);font-weight:900}
+#play.night .qm{border-color:#ffd23f;color:#ffd23f}
+.big .qm{width:1.2em;height:1.2em;font-size:.8em}
+.pat{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;max-width:680px;background:#ffffff8c;border-radius:20px;padding:12px}
+.pat>span{width:clamp(44px,12.5vw,86px);aspect-ratio:1;display:grid;place-items:center}
+.pat>.qm{font-size:34px}
+.bigshape{width:min(62vw,280px,38dvh)}
+.small{transform:scale(.55)}
+.board{position:relative;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);width:min(100%,540px,max(200px,calc((100dvh - 430px)*1.25)));aspect-ratio:5/4;background:#fbeccb;border-radius:20px;overflow:hidden}
+.board>span{box-shadow:inset 0 0 0 2px #e6c88f;display:grid;place-items:center;padding:9%}
+.board>span.dot::after{content:"";width:30%;aspect-ratio:1;border-radius:50%;background:var(--pink);opacity:.75;animation:pulse 1s infinite}
+.tort{position:absolute;left:0;top:0;width:20%;height:25%;padding:2.5%;display:grid;place-items:center;transition:left .38s ease,top .38s ease}
+.tort.noanim{transition:none}
+.tort svg{transition:transform .2s}
+.tort.l svg{transform:scaleX(-1)}
+.tort.bump{animation:shake .4s}
+.pathctl{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.prog{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:54px;width:min(100%,560px);background:#ffffffa6;border-radius:16px;padding:8px 10px;font-weight:800;font-size:16px;color:#7a5a3a}
+.prog i{width:36px;height:36px;background:var(--clay);color:#fff;border-radius:10px;display:grid;place-items:center;transition:transform .15s}
+.prog i svg{width:24px}
+.prog i.cur{background:var(--pink);transform:scale(1.18)}
+.arrows{display:flex;gap:10px;justify-content:center}
+.ab{width:66px;height:66px;border:0;border-radius:18px;background:#fff;box-shadow:0 5px 0 var(--sand2);display:grid;place-items:center;color:var(--clay)}
+.ab svg{width:40px}
+.ab:active{transform:translateY(3px)}
+.ab.go{width:auto;display:flex;align-items:center;padding:0 26px;background:var(--green);color:#fff;font-weight:900;font-size:26px;box-shadow:0 5px 0 #2b6e37}
+
+/* ---------- modals ---------- */
+.modal{position:fixed;inset:0;background:#2a1a0eb3;display:grid;place-items:center;padding:16px;z-index:10}
+.sheet{background:#fff8ea;color:var(--ink);border-radius:30px;padding:24px 20px;width:min(100%,560px);max-height:calc(100dvh - 32px);overflow:auto;text-align:center;box-shadow:0 12px 40px #0005}
+.sheet h2{margin:0 0 8px;font-size:clamp(28px,7vw,40px);line-height:1.1;font-weight:900}
+.sheet p{margin:8px 0}
+.row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:20px;min-height:58px;padding:0 26px;font-size:21px;font-weight:900;background:#fff;box-shadow:0 5px 0 var(--sand2)}
+.btn.ico{display:flex;align-items:center;gap:8px}.btn.ico svg{width:26px}
+.btn.main{background:var(--pink);color:#fff;box-shadow:0 5px 0 #a8204a}
+.endstars{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.endstars svg{width:clamp(40px,12vw,64px)}
+.endstars .off{filter:grayscale(1);opacity:.3}
+.newstk{display:flex;align-items:center;gap:14px;text-align:left;background:var(--sand);border-radius:20px;padding:12px 14px;margin-top:12px}
+.newstk svg{width:72px;flex:none}
+.newstk b{display:block;font-size:19px}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.stk button{border:0;background:#fff;border-radius:18px;padding:10px 8px 8px;box-shadow:0 4px 0 var(--sand2);font-size:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.1}
+.stk svg{width:60px}
+.stk .locked svg{filter:grayscale(1) brightness(1.5);opacity:.35}
+#fact{min-height:3em;font-size:18px;font-weight:700}
+.set{text-align:left;display:grid;gap:12px;margin-top:10px}
+.set label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800}
+.set input[type=text]{font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:2px solid var(--sand2);width:12em;-webkit-user-select:text;user-select:text}
+.set input[type=checkbox]{width:28px;height:28px;accent-color:var(--pink)}
+.lvrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+.lvrow div{display:flex;align-items:center;gap:8px}
+.lvrow button{width:44px;height:44px;border-radius:12px;border:0;background:#fff;box-shadow:0 3px 0 var(--sand2);font-size:24px;font-weight:900}
+.note{font-size:14px;text-align:left;background:var(--sand);border-radius:14px;padding:10px 12px}
+.spark{position:fixed;width:28px;height:28px;pointer-events:none;z-index:20;animation:fly .85s ease-out forwards}
+
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{translate:0}25%{translate:-9px}75%{translate:9px}}
+@keyframes pulse{50%{scale:1.08}}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg) scale(.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (orientation:landscape) and (max-height:520px){
+  #play{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr)}
+  .top{grid-column:1/-1;padding-top:6px}
+  #prompt{grid-column:1/-1;font-size:24px;padding-top:0}
+  .scene{grid-column:1;grid-row:3;padding:4px 8px 8px}
+  .choices{grid-column:2;grid-row:3;display:grid;grid-template-columns:repeat(2,auto);align-content:center;gap:10px;padding:4px calc(14px + env(safe-area-inset-right)) 10px 4px}
+  .choices:has(.pathctl){display:flex}
+  .choice{min-width:76px;min-height:76px}.choice .num{font-size:42px}.choice.pic{width:84px}
+  .field,.board{width:min(100%,calc((100dvh - 140px)*1.25))}
+  .ingrid{width:min(100%,calc(100dvh - 140px))}
+  .pathctl{width:250px}.prog{min-height:46px}.ab{width:54px;height:54px}.ab svg{width:32px}
+  .frame{width:min(100%,calc((100dvh - 140px)*2.4))}
+  .bigshape{width:min(40vw,calc(100dvh - 150px))}
+}
+@media (min-width:700px){.games{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:190px}.tile svg.spr{width:96px}}
+</style>
+</head>
+<body>
+
+<!-- sprites -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="s-tortoise" viewBox="0 0 100 100">
+  <path d="M14 64 L3 69 L14 70Z" fill="#9c8a52"/>
+  <ellipse cx="28" cy="75" rx="9" ry="8" fill="#9c8a52"/><ellipse cx="66" cy="75" rx="9" ry="8" fill="#9c8a52"/>
+  <path d="M74 64 Q78 44 89 44 Q99 44 99 55 Q99 67 86 67Z" fill="#a8965c"/>
+  <circle cx="91" cy="52" r="2.8" fill="#2b1d10"/>
+  <path d="M87 60 q5 3.5 9 0" stroke="#2b1d10" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M10 68 Q10 22 47 22 Q82 22 82 68Z" fill="#6f7d3a"/>
+  <path d="M33 39 L47 32 L61 39 L59 53 L47 59 L35 53Z" fill="#97a453"/>
+  <path d="M15 63 L21 46 L32 52 L34 65Z M78 63 L72 46 L62 52 L60 65Z" fill="#97a453"/>
+  <rect x="6" y="64" width="80" height="9" rx="4.5" fill="#566229"/>
+</symbol>
+<symbol id="s-lizard" viewBox="0 0 100 100">
+  <path d="M30 54 Q14 58 12 70 Q10 84 22 84 Q31 84 31 77" stroke="#2f9e78" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M38 58 l-9 12 M60 58 l-5 13 M41 46 l-9 -12 M61 46 l-4 -13" stroke="#2f9e78" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="50" cy="52" rx="24" ry="11" fill="#38b48a"/>
+  <ellipse cx="80" cy="48" rx="15" ry="10" fill="#38b48a"/>
+  <circle cx="44" cy="50" r="3" fill="#f2c230"/><circle cx="56" cy="55" r="2.6" fill="#f2c230"/><circle cx="35" cy="54" r="2.2" fill="#f2c230"/>
+  <circle cx="84" cy="44" r="3.6" fill="#fff"/><circle cx="85" cy="44" r="2" fill="#1d1d1d"/>
+  <path d="M84 53 q5 2 9 -1" stroke="#1d6b50" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="s-rabbit" viewBox="0 0 100 100">
+  <ellipse cx="57" cy="22" rx="6.5" ry="21" fill="#c49a6c" transform="rotate(-14 57 22)"/>
+  <ellipse cx="57" cy="22" rx="2.8" ry="15" fill="#f2a6a6" transform="rotate(-14 57 22)"/>
+  <ellipse cx="70" cy="22" rx="6.5" ry="21" fill="#b88c5e" transform="rotate(10 70 22)"/>
+  <ellipse cx="44" cy="66" rx="28" ry="20" fill="#c49a6c"/>
+  <circle cx="17" cy="62" r="7.5" fill="#fff"/>
+  <ellipse cx="54" cy="85" rx="15" ry="5" fill="#b88c5e"/>
+  <circle cx="66" cy="46" r="15.5" fill="#c49a6c"/>
+  <circle cx="71" cy="43" r="2.9" fill="#2b1d10"/><circle cx="80.5" cy="49" r="2.4" fill="#e5738a"/>
+</symbol>
+<symbol id="s-cactus" viewBox="0 0 100 100">
+  <ellipse cx="50" cy="91" rx="30" ry="4" fill="#00000022"/>
+  <rect x="24" y="30" width="52" height="61" rx="26" fill="#4f9a4b"/>
+  <path d="M37 35 V86 M50 31 V90 M63 35 V86" stroke="#3b7d38" stroke-width="3.5" stroke-linecap="round"/>
+  <g fill="#e5386d"><circle cx="43" cy="27" r="7.5"/><circle cx="57" cy="27" r="7.5"/><circle cx="50" cy="20" r="7.5"/></g>
+  <circle cx="50" cy="26" r="4.5" fill="#ffd75e"/>
+</symbol>
+<symbol id="s-jtree" viewBox="0 0 100 100">
+  <path d="M50 94 V52 M50 66 L30 46 M50 58 L68 36 M30 46 L22 32 M30 46 L37 30 M68 36 L77 24" stroke="#7a5a3a" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <g fill="#5f8f35" stroke="#5f8f35">
+    <circle cx="50" cy="46" r="6"/><circle cx="50" cy="46" r="9" fill="none" stroke-width="7" stroke-dasharray="1.6 2.4"/>
+    <circle cx="22" cy="27" r="6"/><circle cx="22" cy="27" r="9" fill="none" stroke-width="7" stroke-dasharray="1.6 2.4"/>
+    <circle cx="38" cy="25" r="6"/><circle cx="38" cy="25" r="9" fill="none" stroke-width="7" stroke-dasharray="1.6 2.4"/>
+    <circle cx="78" cy="19" r="6"/><circle cx="78" cy="19" r="9" fill="none" stroke-width="7" stroke-dasharray="1.6 2.4"/>
+  </g>
+</symbol>
+<symbol id="s-rock" viewBox="0 0 100 100">
+  <path d="M8 88 Q6 56 29 44 Q44 22 67 33 Q91 41 93 70 Q95 88 80 90Z" fill="#a9805a" stroke="#7d5a3a" stroke-width="3"/>
+  <path d="M29 51 Q44 34 62 40" stroke="#caa47c" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M18 86 Q50 79 86 86" stroke="#a9825c" stroke-width="6" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="s-flower" viewBox="0 0 100 100">
+  <path d="M50 94 V54" stroke="#4f9a4b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M50 78 Q64 64 74 70 Q63 82 50 80Z" fill="#4f9a4b"/>
+  <g fill="#f2c230"><circle cx="64" cy="40" r="10"/><circle cx="57" cy="52" r="10"/><circle cx="43" cy="52" r="10"/><circle cx="36" cy="40" r="10"/><circle cx="43" cy="28" r="10"/><circle cx="57" cy="28" r="10"/></g>
+  <circle cx="50" cy="40" r="8.5" fill="#e0782c"/>
+</symbol>
+<symbol id="s-star" viewBox="0 0 100 100">
+  <polygon points="50,6 61,37 94,37 67,57 78,90 50,70 22,90 33,57 6,37 39,37" fill="#ffd23f" stroke="#e8a92a" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="43" cy="50" r="2.8" fill="#6b4512"/><circle cx="57" cy="50" r="2.8" fill="#6b4512"/>
+  <path d="M45 57 q5 4 10 0" stroke="#6b4512" stroke-width="2" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="s-snake" viewBox="0 0 100 100">
+  <path d="M8 72 Q22 48 37 70 Q52 92 65 70 Q74 55 83 60" stroke="#d98a3a" stroke-width="13" fill="none" stroke-linecap="round"/>
+  <path d="M8 72 Q22 48 37 70 Q52 92 65 70 Q74 55 83 60" stroke="#8a5420" stroke-width="13" fill="none" stroke-dasharray="3 10" opacity=".45"/>
+  <path d="M96 59 l7 1 m-3 -1 l3 -4 m-3 4 l3 3" stroke="#e5386d" stroke-width="1.8" stroke-linecap="round"/>
+  <ellipse cx="86" cy="56" rx="11" ry="8.5" fill="#d98a3a"/>
+  <circle cx="89" cy="53" r="2.2" fill="#2b1d10"/>
+</symbol>
+<symbol id="s-sun" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="35" fill="none" stroke="#ffb627" stroke-width="12" stroke-dasharray="6 7.35"/>
+  <circle cx="50" cy="50" r="25" fill="#ffc83d"/>
+  <circle cx="42" cy="47" r="2.6" fill="#8a4b0c"/><circle cx="58" cy="47" r="2.6" fill="#8a4b0c"/>
+  <path d="M42 56 q8 6 16 0" stroke="#8a4b0c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="s-moon" viewBox="0 0 100 100">
+  <path d="M41.25 18.34 A34 34 0 1 0 76.99 65.98 A30 30 0 0 1 41.25 18.34Z" fill="#f4e18e" stroke="#d9be55" stroke-width="2.5"/>
+  <circle cx="30" cy="54" r="2.6" fill="#7a6420"/>
+</symbol>
+<symbol id="s-car" viewBox="0 0 100 100">
+  <rect x="33" y="20" width="32" height="7" rx="2" fill="#d4683a"/>
+  <path d="M22 48 L33 28 H67 L80 48Z" fill="#e5386d"/>
+  <rect x="6" y="46" width="88" height="26" rx="11" fill="#e5386d"/>
+  <path d="M29 47 L37 32 H48 V47Z M53 47 V32 H64 L72 47Z" fill="#bfe6f7"/>
+  <rect x="88" y="53" width="6" height="7" rx="2" fill="#ffd75e"/>
+  <circle cx="27" cy="73" r="11" fill="#2b2b2b"/><circle cx="73" cy="73" r="11" fill="#2b2b2b"/>
+  <circle cx="27" cy="73" r="4.5" fill="#cfcfcf"/><circle cx="73" cy="73" r="4.5" fill="#cfcfcf"/>
+</symbol>
+<symbol id="i-arrow" viewBox="0 0 100 100"><path d="M12 40 H56 V18 L92 50 L56 82 V60 H12Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></symbol>
+<symbol id="i-home" viewBox="0 0 100 100"><path d="M50 12 L92 48 H79 V88 H59 V66 H41 V88 H21 V48 H8Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></symbol>
+<symbol id="i-say" viewBox="0 0 100 100"><path d="M10 38 H30 L54 16 V84 L30 62 H10Z" fill="currentColor"/><path d="M66 34 Q78 50 66 66 M77 22 Q98 50 77 78" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-undo" viewBox="0 0 100 100"><path d="M36 22 H88 V78 H36 L10 50Z" fill="currentColor"/><path d="M50 38 L72 62 M72 38 L50 62" stroke="#fff" stroke-width="8" stroke-linecap="round"/></symbol>
+</defs>
+</svg>
+
+<main id="home">
+  <section class="sky">
+    <div class="sun"></div>
+    <svg class="mtn" viewBox="0 0 400 116" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 66 L45 28 L85 48 L135 0 L185 44 L235 14 L292 50 L342 12 L400 40 V116 H0Z" fill="#cf9473"/>
+      <path d="M0 88 L60 64 L112 80 L172 56 L242 84 L302 64 L362 82 L400 72 V116 H0Z" fill="#b8704f"/>
+    </svg>
+    <div class="deco" style="left:1%;width:clamp(64px,11vw,120px)"><svg class="spr" viewBox="0 0 100 100"><use href="#s-jtree"/></svg></div>
+    <div class="deco" style="left:30%;width:clamp(22px,3vw,34px)"><svg class="spr" viewBox="0 0 100 100"><use href="#s-cactus"/></svg></div>
+    <div class="deco" style="left:66%;width:clamp(40px,6vw,64px)"><svg class="spr" viewBox="0 0 100 100"><use href="#s-rock"/></svg></div>
+    <div class="deco" style="right:3%;width:clamp(56px,9vw,104px)"><svg class="spr" viewBox="0 0 100 100"><use href="#s-jtree"/></svg></div>
+    <h1 id="title">Desert Road Trip</h1>
+    <p id="hello">Play games to drive to Joshua Tree!</p>
+  </section>
+  <div class="ground">
+    <div class="road" id="road"></div>
+    <div class="stats">
+      <div class="count"><svg class="spr" viewBox="0 0 100 100"><use href="#s-star"/></svg><span id="starN">0</span></div>
+      <button class="pill" id="stkBtn"><svg class="spr" viewBox="0 0 100 100"><use href="#s-tortoise"/></svg>Sticker book</button>
+    </div>
+    <div class="games" id="games"></div>
+    <div class="foot"><button class="link" id="grownBtn">Grown-ups: press and hold</button></div>
+  </div>
+</main>
+
+<section id="play" hidden>
+  <div class="top">
+    <button class="ibtn" id="homeBtn" aria-label="Home"><svg viewBox="0 0 100 100"><use href="#i-home"/></svg></button>
+    <div class="dots" id="dots"></div>
+    <button class="ibtn" id="sayBtn" aria-label="Say it again"><svg viewBox="0 0 100 100"><use href="#i-say"/></svg></button>
+  </div>
+  <h2 id="prompt"></h2>
+  <div class="scene" id="scene"></div>
+  <div class="choices" id="choices"></div>
+</section>
+
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const spr = id => `<svg class="spr" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-${id}"/></svg>`;
+const ico = id => `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const items = (k, n, cls = '') => Array.from({ length: n }, () => `<span class="it ${cls}">${spr(k)}</span>`).join('');
+
+/* ---------- saved progress (this device only) ---------- */
+const KEY = 'desertTrip.v1';
+const state = { name: '', stars: 0, levels: {}, voice: true, sound: true };
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const who = () => state.name || 'Explorer';
+
+/* ---------- sound + voice ---------- */
+let ac = null;
+function actx() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function tone(f, t0, d, type = 'sine', vol = 0.18) {
+  if (!state.sound) return;
+  const a = actx(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05);
+}
+const ding = () => { tone(880, 0, 0.16); tone(1320, 0.1, 0.3); };
+const boop = () => tone(196, 0, 0.3, 'triangle', 0.22);
+const tick = () => tone(660, 0, 0.08, 'sine', 0.12);
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.35, 'triangle', 0.16));
+
+const hasTTS = 'speechSynthesis' in window;
+let voice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
+  voice = vs.find(v => /Samantha|Ava|Allison|Susan|Nicky/i.test(v.name)) || vs.find(v => v.localService) || vs[0] || null;
+}
+if (hasTTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text) {
+  if (!state.voice || !hasTTS || !text) return;
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) u.voice = voice;
+    u.lang = 'en-US'; u.rate = 0.92; u.pitch = 1.1;
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 60); }
+    else speechSynthesis.speak(u);
+  } catch (e) {}
+}
+const talkTime = t => Math.min(5200, 1000 + t.split(/\s+/).length * 330);
+
+/* timers die when the screen changes */
+let epoch = 0;
+const later = (fn, ms) => { const e = epoch; setTimeout(() => { if (e === epoch) fn(); }, ms); };
+
+function burst(el) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  for (let i = 0; i < 9; i++) {
+    const s = document.createElement('div'), a = i / 9 * Math.PI * 2, d = 70 + Math.random() * 50;
+    s.className = 'spark'; s.innerHTML = spr('star');
+    s.style.left = x - 14 + 'px'; s.style.top = y - 14 + 'px';
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    document.body.appendChild(s); setTimeout(() => s.remove(), 900);
+  }
+}
+
+/* ---------- words ---------- */
+const NOUN = { tortoise: ['tortoise', 'tortoises'], lizard: ['lizard', 'lizards'], rabbit: ['bunny', 'bunnies'], flower: ['flower', 'flowers'], cactus: ['cactus', 'cactuses'], rock: ['rock', 'rocks'], star: ['star', 'stars'], snake: ['snake', 'snakes'], jtree: ['Joshua tree', 'Joshua trees'], sun: ['sun', 'suns'], moon: ['moon', 'moons'], car: ['car', 'cars'] };
+const nn = (k, n) => NOUN[k][n === 1 ? 0 : 1];
+const PRAISE = ['Great job!', 'You got it!', 'Awesome!', 'Yes!', 'Super!', 'Way to go!', 'Nice thinking!'];
+const praise = () => Math.random() < 0.25 ? `Nice work, ${who()}!` : pick(PRAISE);
+
+/* ---------- shapes ---------- */
+const COL = { red: '#e0453a', blue: '#3a7be0', yellow: '#f2c230', green: '#3fa35a', purple: '#8a5ad6', orange: '#f08a2c' };
+const SAFE = ['blue', 'yellow', 'red'];
+const poly = n => Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return (50 + 44 * Math.cos(a)).toFixed(1) + ',' + (53 + 44 * Math.sin(a)).toFixed(1); }).join(' ');
+const SHAPE = {
+  circle: '<circle cx="50" cy="50" r="42"/>',
+  square: '<rect x="11" y="11" width="78" height="78" rx="4"/>',
+  rectangle: '<rect x="3" y="25" width="94" height="50" rx="4"/>',
+  triangle: '<polygon points="50,7 95,89 5,89"/>',
+  star: '<polygon points="50,5 61,37 95,37 67,57 78,91 50,71 22,91 33,57 5,37 39,37"/>',
+  heart: '<path d="M50 90 C20 68 5 52 5 33 C5 18 17 8 30 8 C40 8 47 14 50 22 C53 14 60 8 70 8 C83 8 95 18 95 33 C95 52 80 68 50 90Z"/>',
+  oval: '<ellipse cx="50" cy="50" rx="46" ry="29"/>',
+  diamond: '<polygon points="50,4 86,50 50,96 14,50"/>',
+  pentagon: `<polygon points="${poly(5)}"/>`,
+  hexagon: `<polygon points="${poly(6)}"/>`,
+};
+const shapeSvg = (s, c, cls = '') => `<svg class="spr ${cls}" viewBox="0 0 100 100" aria-hidden="true"><g fill="${COL[c]}" stroke="#00000040" stroke-width="4" stroke-linejoin="round">${SHAPE[s]}</g></svg>`;
+
+/* a pattern / sorting token is a sprite or a coloured shape */
+const tItem = t => t.t === 'spr' ? spr(t.id) : shapeSvg(t.s, t.c, t.small ? 'small' : '');
+const tKey = t => t.t === 'spr' ? t.id : t.s + '-' + t.c;
+const tName = t => t.t === 'spr' ? NOUN[t.id][0] : `${t.c} ${t.s}`;
+
+function numChoices(ans, max, count = 3) {
+  const s = new Set([ans]); let g = 0;
+  while (s.size < count && g++ < 60) { const v = ans + pick([-2, -1, 1, 2, 3]); if (v >= 0 && v <= max) s.add(v); }
+  for (let v = 0; s.size < count; v++) s.add(v);
+  return shuffle([...s]).map(v => ({ v, html: `<span class="num">${v}</span>`, label: String(v) }));
+}
+
+/* ---------- teaching helpers ---------- */
+function badge(el, n) { el.querySelector('.badge')?.remove(); const b = document.createElement('span'); b.className = 'badge'; b.textContent = n; el.appendChild(b); }
+function countUp(els, done) {
+  els.forEach((el, i) => later(() => { badge(el, i + 1); tick(); speak(String(i + 1)); }, i * 700));
+  later(done, els.length * 700 + 250);
+}
+const clearBadges = sc => { sc._c = 0; sc.querySelectorAll('.badge').forEach(b => b.remove()); };
+const countTeach = sel => (sc, done) => { clearBadges(sc); countUp([...sc.querySelectorAll(sel)], done); };
+function tapCount(sc) {
+  sc._c = 0;
+  sc.onclick = e => {
+    const it = e.target.closest('.field .it'); if (!it || it.querySelector('.badge')) return;
+    badge(it, ++sc._c); tick(); speak(String(sc._c));
+  };
+}
+
+/* ================= GAMES ================= */
+
+function genCount(L) {
+  const k = pick(['lizard', 'rabbit', 'tortoise', 'cactus', 'flower', 'snake', 'star']);
+  const [a, b] = [[1, 5], [3, 10], [6, 15], [10, 20]][L - 1];
+  const n = R(a, b), cells = [...Array(20).keys()];
+  const on = new Set(L <= 2 ? shuffle(cells).slice(0, n) : cells.slice(0, n));
+  return {
+    prompt: `How many ${nn(k, 2)}?`,
+    say: `How many ${nn(k, 2)}? Tap them to count!`,
+    scene: `<div class="field">${cells.map(i => `<span class="cell">${on.has(i) ? `<span class="it">${spr(k)}</span>` : ''}</span>`).join('')}</div>`,
+    choices: numChoices(n, 20, L >= 3 ? 4 : 3), ans: n,
+    explain: `There ${n === 1 ? 'is' : 'are'} ${n} ${nn(k, n)}.`,
+    onMount: tapCount, teach: countTeach('.it'),
+  };
+}
+
+function genAdd(L) {
+  const k = pick(['flower', 'lizard', 'rabbit', 'star', 'rock', 'cactus']);
+  let a, b, sub = false;
+  if (L === 1) { a = R(1, 3); b = R(1, Math.min(2, 5 - a)); }
+  else if (L === 2) { a = R(2, 7); b = R(1, 10 - a); }
+  else if (L === 3) { sub = true; a = R(3, 9); b = R(1, a - 1); }
+  else if (Math.random() < 0.5) { sub = true; a = R(5, 10); b = R(1, a - 1); }
+  else { a = R(3, 8); b = R(2, 10 - a); }
+  const ans = sub ? a - b : a + b;
+  const cols = n => `style="grid-template-columns:repeat(${Math.min(n, 5)},auto)"`;
+  const scene = sub
+    ? `<div class="eq"><div class="grp" ${cols(a)}>${items(k, a - b)}${items(k, b, 'gone')}<b class="numlbl">${a} − ${b}</b></div></div>`
+    : `<div class="eq"><div class="grp" ${cols(a)}>${items(k, a)}<b class="numlbl">${a}</b></div><b class="op">+</b><div class="grp" ${cols(b)}>${items(k, b)}<b class="numlbl">${b}</b></div></div>`;
+  return {
+    prompt: sub ? `${a} − ${b} = ?` : `${a} + ${b} = ?`,
+    say: sub ? `${a} ${nn(k, a)}. ${b} ${b === 1 ? 'goes' : 'go'} away. How many are left?` : `${a} ${nn(k, a)}, and ${b} more. How many in all?`,
+    scene, choices: numChoices(ans, 12, L >= 3 ? 4 : 3), ans,
+    explain: sub ? `${a} take away ${b} leaves ${ans}.` : `${a} plus ${b} makes ${ans}.`,
+    teach: countTeach(sub ? '.it:not(.gone)' : '.it'),
+  };
+}
+
+function genMore(L) {
+  let a, b;
+  const more = L === 1 ? true : Math.random() < 0.5;
+  if (L <= 2) {
+    const k = pick(['lizard', 'rabbit', 'tortoise', 'cactus', 'flower', 'rock']), max = L === 1 ? 5 : 10;
+    do { a = R(1, max); b = R(1, max); } while (L === 1 ? Math.abs(a - b) < 2 : Math.abs(a - b) < 1);
+    const hi = Math.max(a, b), lo = Math.min(a, b);
+    return {
+      prompt: more ? 'Which has MORE?' : 'Which has FEWER?',
+      say: `Which side has ${more ? 'more' : 'fewer'} ${nn(k, 2)}?`,
+      inScene: 'inpanels',
+      choices: [a, b].map((n, i) => ({ v: i, html: `<div class="pgrp">${items(k, n)}</div>`, label: String(n) })),
+      ans: (more ? a > b : a < b) ? 0 : 1,
+      explain: more ? `${hi} is more than ${lo}.` : `${lo} is fewer than ${hi}.`,
+      teach: (sc, done) => { clearBadges(sc); const p = sc.querySelectorAll('.pgrp'); countUp([...p[0].querySelectorAll('.it')], () => countUp([...p[1].querySelectorAll('.it')], done)); },
+    };
+  }
+  const [lo0, hi0] = L === 3 ? [1, 20] : [10, 99];
+  do { a = R(lo0, hi0); b = R(lo0, hi0); } while (a === b);
+  const hi = Math.max(a, b), lo = Math.min(a, b);
+  return {
+    prompt: more ? 'Which number is BIGGER?' : 'Which number is SMALLER?',
+    say: `Which number is ${more ? 'bigger' : 'smaller'}? ${a}, or ${b}?`,
+    inScene: 'inpanels',
+    choices: [a, b].map((n, i) => ({ v: i, html: `<span class="num">${n}</span>`, label: String(n) })),
+    ans: (more ? a > b : a < b) ? 0 : 1,
+    explain: more ? `${hi} is bigger than ${lo}.` : `${lo} is smaller than ${hi}.`,
+  };
+}
+
+function genPattern(L) {
+  const unit = L === 1 ? 'AB' : L === 2 ? pick(['AAB', 'ABB']) : L === 3 ? 'ABC' : pick(['AABB', 'ABAC', 'ABCD']);
+  const letters = [...new Set(unit)], mode = pick(letters.length <= 2 ? ['spr', 'spr', 'color', 'shape'] : ['spr', 'spr', 'shape']);
+  let pool;
+  if (mode === 'spr') pool = shuffle(['cactus', 'rock', 'flower', 'star', 'lizard', 'tortoise', 'rabbit', 'sun', 'moon', 'jtree']).map(id => ({ t: 'spr', id }));
+  else if (mode === 'color') { const s = pick(['circle', 'square', 'triangle', 'heart', 'star']); pool = shuffle(SAFE).map(c => ({ t: 'shape', s, c })); }
+  else { const c = pick(Object.keys(COL)); pool = shuffle(['circle', 'square', 'triangle', 'heart', 'star', 'diamond']).map(s => ({ t: 'shape', s, c })); }
+  const map = {}; letters.forEach((l, i) => map[l] = pool[i]);
+  const extra = pool[letters.length];
+  const shown = Math.max(5, unit.length * 2 + R(0, unit.length - 1));
+  const seq = Array.from({ length: shown + 1 }, (_, i) => map[unit[i % unit.length]]);
+  const ans = seq[shown];
+  const opts = shuffle([ans, shuffle(letters.map(l => map[l]).filter(t => t !== ans))[0], extra]);
+  return {
+    prompt: 'What comes next?', say: 'What comes next?',
+    scene: `<div class="pat">${seq.slice(0, shown).map(t => `<span>${tItem(t)}</span>`).join('')}<span class="qm">?</span></div>`,
+    choiceClass: 'pic',
+    choices: opts.map(t => ({ v: tKey(t), html: tItem(t), label: tName(t) })), ans: tKey(ans),
+    explain: `${seq.slice(0, unit.length * 2).map(tName).join(', ')}. Next comes ${tName(ans)}!`,
+  };
+}
+
+function genShape(L) {
+  const cols = shuffle(Object.keys(COL));
+  if (L <= 2) {
+    const pool = L === 1 ? ['circle', 'square', 'triangle', 'rectangle'] : ['circle', 'square', 'triangle', 'rectangle', 'star', 'heart', 'oval', 'diamond'];
+    const opts = shuffle(pool).slice(0, L === 1 ? 3 : 4), target = opts[0];
+    return {
+      prompt: `Find the ${target}!`, say: `Can you find the ${target}?`,
+      inScene: L === 1 ? 'inrow' : 'ingrid',
+      choices: shuffle(opts).map((s, i) => ({ v: s, html: shapeSvg(s, cols[i]), label: s })), ans: target,
+      explain: `That's the ${target}!`,
+    };
+  }
+  if (L === 3) {
+    const S = { triangle: 3, square: 4, pentagon: 5, hexagon: 6 };
+    const opts = shuffle(Object.keys(S)).slice(0, 3), target = opts[0];
+    return {
+      prompt: `Find the shape with ${S[target]} sides`, say: `Can you find the shape with ${S[target]} sides?`,
+      inScene: 'inrow',
+      choices: shuffle(opts).map((s, i) => ({ v: s, html: shapeSvg(s, cols[i]), label: s })), ans: target,
+      explain: `A ${target} has ${S[target]} sides.`,
+    };
+  }
+  const S = { triangle: 3, square: 4, rectangle: 4, diamond: 4, pentagon: 5, hexagon: 6 };
+  const target = pick(Object.keys(S)), n = S[target];
+  return {
+    prompt: 'How many sides?', say: `How many sides does this ${target} have?`,
+    scene: `<div class="bigshape">${shapeSvg(target, cols[0])}</div>`,
+    choices: shuffle([n, ...shuffle([3, 4, 5, 6].filter(x => x !== n)).slice(0, 2)]).map(v => ({ v, html: `<span class="num">${v}</span>`, label: String(v) })),
+    ans: n, explain: `A ${target} has ${n} sides.`,
+  };
+}
+
+function genOdd(L) {
+  let same, odd, explain, html = tItem;
+  if (L === 1) {
+    const [a, b] = shuffle(['tortoise', 'lizard', 'rabbit', 'cactus', 'flower', 'star', 'rock', 'snake', 'sun', 'moon']);
+    same = [a, a, a].map(id => ({ t: 'spr', id })); odd = { t: 'spr', id: b };
+    explain = `That ${NOUN[b][0]} is different!`;
+  } else if (L === 2) {
+    const CATS = [
+      { n: 'animals', one: 'an animal', ids: ['tortoise', 'lizard', 'rabbit', 'snake'] },
+      { n: 'plants', one: 'a plant', ids: ['cactus', 'jtree', 'flower'] },
+      { n: 'things in the sky', one: 'in the sky', ids: ['sun', 'moon', 'star'] },
+    ];
+    const [A, B] = shuffle(CATS);
+    same = shuffle(A.ids).slice(0, 3).map(id => ({ t: 'spr', id })); odd = { t: 'spr', id: pick(B.ids) };
+    explain = `The others are ${A.n}. The ${NOUN[odd.id][0]} is ${B.one}.`;
+  } else if (L === 3) {
+    const mode = pick(['color', 'shape', 'size']), [c1, c2] = shuffle(SAFE), [s1, s2] = shuffle(['circle', 'square', 'triangle', 'heart', 'star', 'diamond']);
+    if (mode === 'color') { same = [0, 0, 0].map(() => ({ t: 'shape', s: s1, c: c1 })); odd = { t: 'shape', s: s1, c: c2 }; explain = 'That one is a different color.'; }
+    else if (mode === 'shape') { same = [0, 0, 0].map(() => ({ t: 'shape', s: s1, c: c1 })); odd = { t: 'shape', s: s2, c: c1 }; explain = 'That one is a different shape.'; }
+    else { same = [0, 0, 0].map(() => ({ t: 'shape', s: s1, c: c1 })); odd = { t: 'shape', s: s1, c: c1, small: true }; explain = 'That one is a different size.'; }
+  } else {
+    const k = pick(['star', 'flower', 'rock', 'cactus']), n = R(2, 5), m = n + (n === 2 ? 1 : pick([-1, 1]));
+    same = [n, n, n]; odd = m; explain = `The others have ${n}. That one has ${m}.`;
+    html = x => `<div class="pgrp sm">${items(k, x)}</div>`;
+  }
+  const list = shuffle([{ v: 'odd', x: odd }, ...same.map((x, i) => ({ v: 's' + i, x }))]);
+  return {
+    prompt: 'Which one does not belong?', say: 'Which one does not belong?',
+    inScene: 'ingrid',
+    choices: list.map(o => ({ v: o.v, html: html(o.x), label: '' })), ans: 'odd', explain,
+  };
+}
+
+function genTen(L) {
+  const N = L === 1 ? 5 : 10, k = L === 1 ? R(1, 4) : L === 2 ? R(5, 9) : R(1, 9);
+  const frame = `<div class="frame" ${N === 5 ? 'style="width:min(100%,520px)"' : ''}>${Array.from({ length: N }, (_, i) => `<span class="${i < k ? 'full' : 'empty'}">${i < k ? `<span class="it">${spr('star')}</span>` : ''}</span>`).join('')}</div>`;
+  return {
+    prompt: `${k} + ? = ${N}`,
+    say: L === 4 ? `${k}, and what number, make ${N}?` : `There ${k === 1 ? 'is' : 'are'} ${k} ${nn('star', k)}. How many more make ${N}?`,
+    scene: L === 4 ? `<div class="big">${k} + <span class="qm">?</span> = ${N}</div>` : frame,
+    choices: numChoices(N - k, N, L >= 3 ? 4 : 3), ans: N - k,
+    explain: `${k} and ${N - k} make ${N}.`,
+    teach: (sc, done) => {
+      if (!sc.querySelector('.frame')) sc.innerHTML = frame;
+      const els = [...sc.querySelectorAll('.empty')];
+      els.forEach(e => { e.innerHTML = `<span class="it">${spr('star')}</span>`; e.classList.add('ghost'); });
+      countUp(els.map(e => e.firstChild), done);
+    },
+  };
+}
+
+/* ----- Tortoise Trail: give the tortoise arrow steps, then press Go ----- */
+const DV = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
+const DN = { l: 'left', r: 'right', u: 'up', d: 'down' };
+const ROT = { r: 0, d: 90, l: 180, u: 270 };
+const arrow = d => `<svg viewBox="0 0 100 100" style="transform:rotate(${ROT[d]}deg)" aria-hidden="true"><use href="#i-arrow"/></svg>`;
+function bfs(s, g, rocks) {
+  const key = p => p[0] + ',' + p[1], prev = { [key(s)]: null }, q = [s];
+  while (q.length) {
+    const p = q.shift();
+    if (p[0] === g[0] && p[1] === g[1]) { const path = []; for (let c = p; c; c = prev[key(c)]) path.unshift(c); return path; }
+    for (const [dx, dy] of Object.values(DV)) {
+      const n = [p[0] + dx, p[1] + dy];
+      if (n[0] < 0 || n[1] < 0 || n[0] > 4 || n[1] > 3 || rocks.has(key(n)) || key(n) in prev) continue;
+      prev[key(n)] = p; q.push(n);
+    }
+  }
+  return null;
+}
+function makePuzzle(L) {
+  for (let t = 0; t < 500; t++) {
+    const s = [R(0, 4), R(0, 3)], g = [R(0, 4), R(0, 3)];
+    if (s + '' === g + '') continue;
+    const nr = [0, 0, R(2, 3), R(4, 5)][L - 1], rocks = new Set();
+    for (let k = 0; rocks.size < nr && k < 60; k++) { const c = R(0, 4) + ',' + R(0, 3); if (c !== s + '' && c !== g + '') rocks.add(c); }
+    const path = bfs(s, g, rocks); if (!path) continue;
+    const d = path.length - 1, dx = Math.abs(s[0] - g[0]), dy = Math.abs(s[1] - g[1]);
+    const ok = L === 1 ? (dx === 0 || dy === 0) && d <= 3
+      : L === 2 ? dx > 0 && dy > 0 && d <= 4
+      : L === 3 ? d >= 3 && d <= 6
+      : d >= 5 && d <= 8 && d > dx + dy;
+    if (ok) return { s, g, rocks, path };
+  }
+  return { s: [0, 1], g: [2, 1], rocks: new Set(), path: [[0, 1], [1, 1], [2, 1]] };
+}
+function genPath(L) {
+  return {
+    prompt: 'Get the tortoise to the flower!',
+    say: L === 1 && R0.i === 0 ? 'Help the tortoise get to the flower! Tap the arrows to make a path, then tap Go.' : 'Get the tortoise to the flower! Tap the arrows, then tap Go.',
+    mount: fin => mountPath(L, fin),
+  };
+}
+function mountPath(L, fin) {
+  const P = makePuzzle(L), sc = $('#scene'), ch = $('#choices');
+  const cells = Array.from({ length: 20 }, (_, i) => {
+    const x = i % 5, y = Math.floor(i / 5), k = x + ',' + y;
+    return `<span data-k="${k}">${P.rocks.has(k) ? spr('rock') : (x === P.g[0] && y === P.g[1]) ? spr('flower') : ''}</span>`;
+  }).join('');
+  sc.innerHTML = `<div class="board">${cells}<div class="tort noanim">${spr('tortoise')}</div></div>`;
+  ch.innerHTML = `<div class="pathctl"><div class="prog" id="prog"></div>
+    <div class="arrows">${['l', 'u', 'd', 'r'].map(d => `<button class="ab" data-d="${d}" aria-label="${DN[d]}">${arrow(d)}</button>`).join('')}</div>
+    <div class="arrows"><button class="ab" data-a="undo" aria-label="Undo">${ico('undo')}</button><button class="ab go" data-a="go" aria-label="Go"><svg viewBox="0 0 100 100" style="width:26px" aria-hidden="true"><polygon points="20,10 90,50 20,90" fill="currentColor"/></svg>&nbsp;Go</button></div></div>`;
+  const t = sc.querySelector('.tort'), prog = [];
+  let running = false, misses = 0, face = 'r';
+  const place = (x, y) => { t.style.left = x * 20 + '%'; t.style.top = y * 25 + '%'; t.classList.toggle('l', face === 'l'); };
+  const draw = cur => { $('#prog').innerHTML = prog.length ? prog.map((d, i) => `<i class="${i === cur ? 'cur' : ''}">${arrow(d)}</i>`).join('') : 'Tap the arrows to make a path'; };
+  face = P.g[0] < P.s[0] ? 'l' : 'r';
+  place(...P.s); draw(); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.remove('noanim')));
+  const fail = (msg, cut) => {
+    misses++; speak(msg + ' Try again!');
+    if (cut !== undefined) prog.splice(cut);
+    later(() => {
+      t.classList.add('noanim'); t.classList.remove('bump'); face = P.g[0] < P.s[0] ? 'l' : 'r'; place(...P.s); draw(); running = false;
+      requestAnimationFrame(() => t.classList.remove('noanim'));
+      if (misses === 2) { P.path.slice(1, -1).forEach(([x, y]) => sc.querySelector(`[data-k="${x},${y}"]`).classList.add('dot')); speak('Follow the pink dots!'); }
+    }, 1500);
+  };
+  const run = () => {
+    running = true; let [x, y] = P.s, i = 0;
+    const step = () => {
+      if (i >= prog.length) return fail('Not there yet.');
+      const d = prog[i], nx = x + DV[d][0], ny = y + DV[d][1]; draw(i);
+      if (d === 'l' || d === 'r') face = d;
+      if (nx < 0 || ny < 0 || nx > 4 || ny > 3 || P.rocks.has(nx + ',' + ny)) {
+        t.classList.add('bump'); boop(); return later(() => fail(P.rocks.has(nx + ',' + ny) ? 'Bonk! A rock is in the way. I took out that arrow.' : 'Oops! That goes off the map. I took out that arrow.', i), 450);
+      }
+      x = nx; y = ny; place(x, y); tick();
+      if (x === P.g[0] && y === P.g[1]) return later(() => { ding(); fanfare(); burst(t); const m = praise() + ' The tortoise made it!'; speak(m); later(() => fin(misses === 0), talkTime(m) + 400); }, 420);
+      i++; later(step, 520);
+    };
+    later(step, 200);
+  };
+  ch.onclick = e => {
+    const b = e.target.closest('button'); if (!b || running) return;
+    if (b.dataset.d) { if (prog.length < 12) { prog.push(b.dataset.d); tick(); speak(DN[b.dataset.d]); draw(); } }
+    else if (b.dataset.a === 'undo') { prog.pop(); draw(); }
+    else if (b.dataset.a === 'go') { if (!prog.length) speak('Tap the arrows first!'); else run(); }
+  };
+}
+
+/* ---------- game list ---------- */
+const GAMES = [
+  { id: 'count', name: 'Critter Count', sub: 'Counting', spr: 'lizard', c: '#f7b866', gen: genCount, n: 5 },
+  { id: 'add', name: 'Tortoise Snacks', sub: 'Adding & taking away', spr: 'tortoise', c: '#a9d18e', gen: genAdd, n: 5 },
+  { id: 'more', name: 'More or Less', sub: 'Comparing', spr: 'rabbit', c: '#f2a08a', gen: genMore, n: 5 },
+  { id: 'pattern', name: 'Cactus Patterns', sub: 'Patterns', spr: 'cactus', c: '#8fd3c2', gen: genPattern, n: 5 },
+  { id: 'shape', name: 'Shape Rocks', sub: 'Shapes', spr: 'rock', c: '#f2d27a', gen: genShape, n: 5 },
+  { id: 'odd', name: 'Odd One Out', sub: 'Sorting', spr: 'snake', c: '#c7b3ec', gen: genOdd, n: 5 },
+  { id: 'ten', name: 'Star Ten', sub: 'Making 5 and 10', spr: 'star', c: '#323c80', dark: 1, gen: genTen, n: 5 },
+  { id: 'path', name: 'Tortoise Trail', sub: 'Coding a path', spr: 'flower', c: '#e9a77f', gen: genPath, n: 3 },
+];
+GAMES.forEach(g => { const v = +state.levels[g.id]; state.levels[g.id] = v >= 1 && v <= 4 ? v : 1; });
+
+const STOPS = [[0, 'Home'], [15, 'Big city'], [30, 'Windmills'], [45, 'Yucca Valley'], [60, 'Joshua Tree']];
+const GOAL = 60;
+const STICKERS = [
+  ['jtree', 'Joshua tree', 'A Joshua tree is not really a tree. It is a giant yucca plant!'],
+  ['tortoise', 'Desert tortoise', 'Desert tortoises dig burrows under the ground to stay cool.'],
+  ['rabbit', 'Jackrabbit', 'Jackrabbits have giant ears that help them cool off.'],
+  ['lizard', 'Lizard', 'Lizards sit in the sun to warm up their bodies.'],
+  ['cactus', 'Barrel cactus', 'A cactus stores water inside, so it can live where it hardly ever rains.'],
+  ['snake', 'Snake', 'Snakes smell with their tongues!'],
+  ['flower', 'Wildflower', 'After a rainy winter, the desert can fill up with flowers.'],
+  ['rock', 'Giant rocks', 'The big round rocks at Joshua Tree are granite. They formed deep under the ground, long, long ago.'],
+  ['sun', 'Desert sun', 'The desert can be hot in the day and cold at night.'],
+  ['moon', 'Moon', 'Many desert animals sleep in the day and come out at night.'],
+  ['star', 'Starry sky', 'Far from city lights, the desert sky is full of stars.'],
+  ['car', 'You made it!', 'You made it to Joshua Tree! The park has two deserts: the Mojave and the Colorado.'],
+];
+const stickerCount = s => Math.min(STICKERS.length, Math.floor(s / 5));
+
+/* ================= SCREENS ================= */
+let carP = null;
+function renderHome() {
+  $('#title').textContent = `${who()}'s Desert Road Trip`;
+  const p = Math.min(state.stars / GOAL, 1);
+  $('#hello').textContent = p >= 1 ? 'You made it to Joshua Tree! Keep playing for more stars.' : `${Math.max(0, GOAL - state.stars)} more stars to Joshua Tree!`;
+  $('#starN').textContent = state.stars;
+  const pos = f => `calc(40px + (100% - 80px) * ${f})`;
+  $('#road').innerHTML = `<div class="lane"></div>${STOPS.map(([at, name], i) => `<div class="stop ${state.stars >= at ? 'on' : ''} ${i === STOPS.length - 1 ? 'last' : ''}" style="left:${pos(at / GOAL)}"><span>${name}</span></div>`).join('')}<div class="car" style="left:${pos(carP ?? p)}">${spr('car')}</div>`;
+  if (carP !== null && carP !== p) { const car = $('#road .car'); car.getBoundingClientRect(); requestAnimationFrame(() => { car.style.left = pos(p); }); }
+  carP = p;
+  $('#games').innerHTML = GAMES.map(g => `<button class="tile ${g.dark ? 'dark' : ''}" style="--c:${g.c}" data-g="${g.id}">${spr(g.spr)}<span>${g.name}</span><small>${g.sub}</small><span class="lv">${[1, 2, 3, 4].map(i => `<i class="${i <= state.levels[g.id] ? 'on' : ''}"></i>`).join('')}</span></button>`).join('');
+}
+function show(id) {
+  epoch++;
+  try { if (hasTTS) speechSynthesis.cancel(); } catch (e) {}
+  $('#home').hidden = id !== 'home'; $('#play').hidden = id !== 'play';
+  if (id === 'home') renderHome();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- a round of questions ---------- */
+let R0 = null;
+function startGame(id) {
+  const g = GAMES.find(x => x.id === id);
+  R0 = { g, i: 0, first: 0, res: [], startStars: state.stars };
+  show('play');
+  $('#play').classList.toggle('night', !!g.dark);
+  nextQ();
+}
+function drawDots() {
+  $('#dots').innerHTML = Array.from({ length: R0.g.n }, (_, i) => `<i class="${i < R0.i ? (R0.res[i] ? 'star' : 'done') : i === R0.i ? 'cur' : ''}"></i>`).join('');
+}
+function nextQ() {
+  if (R0.i >= R0.g.n) return endRound();
+  epoch++; drawDots();
+  const sc = $('#scene'), ch = $('#choices');
+  sc.onclick = null; ch.onclick = null; sc.innerHTML = ''; ch.innerHTML = '';
+  const q = R0.q = R0.g.gen(state.levels[R0.g.id]);
+  $('#prompt').textContent = q.prompt;
+  speak(q.say);
+  if (q.mount) q.mount(finish); else mountMC(q);
+}
+function finish(ok) {
+  R0.res[R0.i] = ok;
+  if (ok) { R0.first++; state.stars++; save(); }
+  R0.i++; nextQ();
+}
+function mountMC(q) {
+  const sc = $('#scene'), ch = $('#choices');
+  const btns = q.choices.map((c, i) => `<button class="choice ${q.choiceClass || ''}" data-i="${i}" ${c.label ? `aria-label="${esc(c.label)}"` : ''}>${c.html}</button>`).join('');
+  sc.innerHTML = q.inScene ? `<div class="${q.inScene}">${btns}</div>` : (q.scene || '');
+  if (!q.inScene) ch.innerHTML = btns;
+  q.onMount?.(sc);
+  const host = q.inScene ? sc : ch;
+  let misses = 0, done = false, revealed = false;
+  const rightBtn = () => host.querySelector(`.choice[data-i="${q.choices.findIndex(c => c.v === q.ans)}"]`);
+  host.onclick = e => {
+    const b = e.target.closest('.choice');
+    if (!b || done || b.disabled) return;
+    const c = q.choices[+b.dataset.i];
+    if (c.v === q.ans) {
+      done = true; b.classList.remove('hint'); b.classList.add('right'); ding(); burst(b);
+      const m = praise() + ' ' + q.explain; speak(m);
+      later(() => finish(misses === 0), talkTime(m));
+      return;
+    }
+    if (revealed) return;
+    misses++; b.classList.add('wrong'); b.disabled = true; boop();
+    const left = q.choices.length - misses;
+    if (misses === 1 && left > 1) { speak(pick(['Try again!', 'Not that one. Try again!', 'Almost! Try again.'])); return; }
+    revealed = true;
+    host.querySelectorAll('.choice').forEach(x => { if (x !== rightBtn()) { x.disabled = true; x.classList.add('wrong'); } });
+    const show = () => { rightBtn()?.classList.add('hint'); speak(q.explain + (q.teach ? '' : ' Tap it!')); };
+    if (q.teach) { speak("Let's count together."); later(() => q.teach(sc, show), 1300); } else show();
+  };
+}
+function endRound() {
+  const g = R0.g, f = R0.first, n = g.n;
+  let lv = state.levels[g.id], msg = '';
+  const up = g.id === 'path' ? f >= 3 : f >= 4, down = g.id === 'path' ? f <= 1 : f <= 2;
+  if (up && lv < 4) { lv++; msg = 'Level up!'; } else if (up) msg = 'Top level!'; else if (down && lv > 1) lv--;
+  state.levels[g.id] = lv; save();
+  const before = stickerCount(R0.startStars), after = stickerCount(state.stars);
+  const st = after > before ? STICKERS[after - 1] : null;
+  const arrived = R0.startStars < GOAL && state.stars >= GOAL;
+  openModal(`<h2>${f} ${f === 1 ? 'star' : 'stars'}!</h2>
+    <div class="endstars">${Array.from({ length: n }, (_, i) => `<span class="${R0.res[i] ? '' : 'off'}">${spr('star')}</span>`).join('')}</div>
+    ${msg ? `<p><b>${msg}</b></p>` : ''}
+    ${st ? `<div class="newstk">${spr(st[0])}<div><b>New sticker: ${st[1]}</b>${st[2]}</div></div>` : ''}
+    <div class="row"><button class="btn main" data-act="again">Play again</button><button class="btn ico" data-act="home"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-home"/></svg>Home</button></div>`);
+  fanfare();
+  speak(`You got ${f} ${f === 1 ? 'star' : 'stars'}! ${msg} ${arrived ? `Hooray, ${who()}! We made it to Joshua Tree!` : ''} ${st ? 'You got a new sticker! ' + st[2] : ''}`);
+}
+
+/* ---------- modals ---------- */
+function openModal(html) { $('#sheet').innerHTML = html; $('#modal').hidden = false; }
+function closeModal() { $('#modal').hidden = true; }
+function openStickers() {
+  const have = stickerCount(state.stars);
+  openModal(`<h2>Sticker book</h2><p>You get a new sticker every 5 stars.</p>
+    <div class="stk">${STICKERS.map((s, i) => `<button class="${i < have ? '' : 'locked'}" data-s="${i}">${spr(s[0])}${i < have ? esc(s[1]) : `${(i + 1) * 5} stars`}</button>`).join('')}</div>
+    <p id="fact">${have ? 'Tap a sticker to hear about it.' : 'Play a game to earn your first sticker!'}</p>
+    <div class="row"><button class="btn main" data-act="close">Done</button></div>`);
+}
+function openGrown() {
+  openModal(`<h2>Grown-ups</h2>
+    <div class="set">
+      <label>Player name <input type="text" id="nameIn" maxlength="16" value="${esc(state.name)}" autocomplete="off"></label>
+      <label>Read questions aloud <input type="checkbox" id="voiceIn" ${state.voice ? 'checked' : ''}></label>
+      <label>Sound effects <input type="checkbox" id="soundIn" ${state.sound ? 'checked' : ''}></label>
+      <b>Levels (they also change by themselves)</b>
+      ${GAMES.map(g => `<div class="lvrow"><span>${g.name}</span><div><button data-lv="${g.id}" data-d="-1" aria-label="Easier">−</button><b>${state.levels[g.id]}</b><button data-lv="${g.id}" data-d="1" aria-label="Harder">+</button></div></div>`).join('')}
+      <div class="note">4 right out of 5 moves a game up a level; 2 or fewer moves it down. Stars only count when the first answer is right. After two misses, the game shows the answer and counts it out loud.<br><br>
+      To play with no signal: open this page in Safari, tap Share, then <b>Add to Home Screen</b>. Open it once from the new icon while you still have signal. After that it works offline. Progress is saved on each device separately.<br><br>No sound? Turn off the silent switch and turn up the volume.</div>
+      <button class="btn" data-act="reset">Erase stars and levels…</button>
+    </div>
+    <div class="row"><button class="btn main" data-act="saveset">Done</button></div>`);
+}
+function openErase() {
+  openModal(`<h2>Erase everything?</h2><p>This removes all ${state.stars} stars, the stickers and the levels on this device.</p>
+    <div class="row"><button class="btn main" data-act="keep">Keep my stars</button></div>
+    <div class="row"><button class="link" data-act="erase">Yes, erase it all</button></div>`);
+}
+function openName() {
+  openModal(`<h2>Who's playing?</h2><p>Type the player's name. You can change it later under Grown-ups.</p>
+    <div class="set"><input type="text" id="nameIn" maxlength="16" placeholder="Name" autocomplete="off" style="width:100%"></div>
+    <div class="row"><button class="btn main" data-act="setname">Let's go!</button></div>`);
+}
+
+/* ---------- events ---------- */
+$('#games').addEventListener('click', e => {
+  const b = e.target.closest('.tile'); if (!b) return;
+  actx(); startGame(b.dataset.g);
+});
+$('#homeBtn').onclick = () => show('home');
+$('#sayBtn').onclick = () => { if (R0?.q) speak(R0.q.say); };
+$('#stkBtn').onclick = () => { actx(); openStickers(); };
+{
+  let hold = null;
+  const stop = () => { clearTimeout(hold); hold = null; };
+  $('#grownBtn').addEventListener('pointerdown', () => { stop(); hold = setTimeout(() => { stop(); openGrown(); }, 1500); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('#grownBtn').addEventListener(ev, stop));
+  $('#grownBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openGrown(); });
+  $('#grownBtn').addEventListener('contextmenu', e => e.preventDefault());
+}
+$('#sheet').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const act = b.dataset.act;
+  if (b.dataset.s !== undefined) {
+    const i = +b.dataset.s;
+    if (i < stickerCount(state.stars)) { $('#fact').textContent = STICKERS[i][2]; speak(STICKERS[i][2]); }
+    else { $('#fact').textContent = `Earn ${(i + 1) * 5} stars to get this sticker.`; }
+    return;
+  }
+  if (b.dataset.lv) {
+    const id = b.dataset.lv; state.levels[id] = Math.max(1, Math.min(4, state.levels[id] + +b.dataset.d));
+    b.parentNode.querySelector('b').textContent = state.levels[id]; save(); return;
+  }
+  if (act === 'close') { closeModal(); }
+  else if (act === 'again') { closeModal(); startGame(R0.g.id); }
+  else if (act === 'home') { closeModal(); show('home'); }
+  else if (act === 'setname') {
+    const v = $('#nameIn').value.trim(); if (!v) { $('#nameIn').focus(); return; }
+    state.name = v; save(); closeModal(); renderHome(); actx();
+    speak(`Hi ${v}! Let's go on a desert road trip! Play games to earn stars and drive to Joshua Tree.`);
+  }
+  else if (act === 'saveset') {
+    state.name = $('#nameIn').value.trim() || state.name; state.voice = $('#voiceIn').checked; state.sound = $('#soundIn').checked;
+    save(); closeModal(); renderHome();
+  }
+  else if (act === 'reset') { state.name = $('#nameIn').value.trim() || state.name; state.voice = $('#voiceIn').checked; state.sound = $('#soundIn').checked; save(); openErase(); }
+  else if (act === 'keep') { closeModal(); }
+  else if (act === 'erase') {
+    state.stars = 0; carP = null; GAMES.forEach(g => state.levels[g.id] = 1); save(); closeModal(); renderHome();
+  }
+});
+
+renderHome();
+if (!state.name) openName();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
